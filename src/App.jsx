@@ -1,12 +1,25 @@
 
-import { BrowserRouter, Routes, Route, useParams, Link } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useParams,
+  Link,
+  Outlet,
+  useNavigate,
+} from 'react-router-dom'
 
 import Sidebar from './components/Sidebar'
+import ProtectedRoute from './components/ProtectedRoute'
 import Dashboard from './pages/Dashboard'
 import Transactions from './pages/Transactions'
 import Budgets from './pages/Budgets'
 import Goals from './pages/Goals'
+import Login from './pages/Login'
+import Register from './pages/Register'
+
 import { useFinance } from './hooks/useFinance'
+import { useAuth } from './hooks/useAuth'
 
 import './App.css'
 
@@ -22,73 +35,67 @@ function TransactionDetails() {
     new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
-    }).format(Number(amount))
+    }).format(Number(amount) || 0)
 
   if (!transaction) {
     return (
-      <div className="page">
-        <h1>Transaction Not Found</h1>
-        <p>This transaction does not exist or may have been deleted.</p>
+      <div>
+        <h2>Transaction Not Found</h2>
         <Link to="/transactions">Back to Transactions</Link>
       </div>
     )
   }
 
   return (
-    <div className="page">
-      <div className="page-heading">
-        <div>
-          <h1>Transaction Details</h1>
-          <p>View the information for this transaction.</p>
-        </div>
-      </div>
+    <div>
+      <h1>Transaction Details</h1>
 
-      <section className="content-card">
-        <h2>{transaction.title}</h2>
+      <p>Name: {transaction.name || transaction.title}</p>
+      <p>Amount: {formatMoney(transaction.amount)}</p>
+      <p>Category: {transaction.category}</p>
+      <p>Type: {transaction.type}</p>
+      <p>Date: {transaction.date || 'Not provided'}</p>
 
-        <div className="transaction-detail-row">
-          <strong>Amount</strong>
-          <span
-            className={
-              transaction.type === 'income'
-                ? 'income-text'
-                : 'expense-text'
-            }
-          >
-            {transaction.type === 'income' ? '+' : '-'}
-            {formatMoney(transaction.amount)}
-          </span>
-        </div>
-
-        <div className="transaction-detail-row">
-          <strong>Category</strong>
-          <span>{transaction.category}</span>
-        </div>
-
-        <div className="transaction-detail-row">
-          <strong>Type</strong>
-          <span>{transaction.type}</span>
-        </div>
-
-        <div className="transaction-detail-row">
-          <strong>Date</strong>
-          <span>{transaction.date}</span>
-        </div>
-
-        <Link to="/transactions" className="back-link">
-          Back to Transactions
-        </Link>
-      </section>
+      <Link to="/transactions">Back to Transactions</Link>
     </div>
   )
 }
 
 function NotFound() {
   return (
-    <div className="page">
+    <div>
       <h1>404 - Page Not Found</h1>
-      <p>The page you are looking for does not exist.</p>
       <Link to="/">Return to Dashboard</Link>
+    </div>
+  )
+}
+
+function AppLayout() {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    const { error } = await logout()
+
+    if (error) {
+      alert(error.message)
+      return
+    }
+
+    navigate('/login')
+  }
+
+  return (
+    <div className="app-layout">
+      <Sidebar />
+
+      <main className="main-content">
+        <div className="app-topbar">
+          <button onClick={handleLogout}>Logout</button>
+        </div>
+
+        <Outlet />
+      </main>
     </div>
   )
 }
@@ -96,23 +103,28 @@ function NotFound() {
 function App() {
   return (
     <BrowserRouter>
-      <div className="app-layout">
-        <Sidebar />
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-        <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/transactions" element={<Transactions />} />
-            <Route
-              path="/transactions/:transactionId"
-              element={<TransactionDetails />}
-            />
-            <Route path="/budgets" element={<Budgets />} />
-            <Route path="/goals" element={<Goals />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-      </div>
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/transactions" element={<Transactions />} />
+          <Route
+            path="/transactions/:transactionId"
+            element={<TransactionDetails />}
+          />
+          <Route path="/budgets" element={<Budgets />} />
+          <Route path="/goals" element={<Goals />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
     </BrowserRouter>
   )
 }
