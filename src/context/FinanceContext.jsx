@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { FinanceContext } from './FinanceContext'
 
 const initialTransactions = [
@@ -38,9 +38,10 @@ const initialTransactions = [
 ]
 
 const initialBudgets = [
-  { id: '1', category: 'Food', limit: 500, spent: 250 },
-  { id: '2', category: 'Housing', limit: 1400, spent: 1200 },
-  { id: '3', category: 'Transportation', limit: 300, spent: 100 },
+  { id: '1', category: 'Food', limit: 500 },
+  { id: '2', category: 'Housing', limit: 1400 },
+  { id: '3', category: 'Transportation', limit: 300 },
+  { id: '4', category: 'Utilities', limit: 250 },
 ]
 
 const initialGoals = [
@@ -52,6 +53,28 @@ export function FinanceProvider({ children }) {
   const [transactions, setTransactions] = useState(initialTransactions)
   const [budgets, setBudgets] = useState(initialBudgets)
   const [goals, setGoals] = useState(initialGoals)
+
+  // Calculate spending directly from expense transactions.
+  const budgetsWithSpending = useMemo(() => {
+    return budgets.map((budget) => {
+      const spent = transactions
+        .filter(
+          (transaction) =>
+            transaction.type === 'expense' &&
+            transaction.category === budget.category
+        )
+        .reduce(
+          (total, transaction) => total + Number(transaction.amount || 0),
+          0
+        )
+
+      return {
+        ...budget,
+        spent,
+        remaining: budget.limit - spent,
+      }
+    })
+  }, [budgets, transactions])
 
   const addTransaction = (transaction) => {
     setTransactions((current) => [
@@ -81,7 +104,7 @@ export function FinanceProvider({ children }) {
 
   const value = {
     transactions,
-    budgets,
+    budgets: budgetsWithSpending,
     goals,
     setBudgets,
     setGoals,

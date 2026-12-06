@@ -14,7 +14,9 @@ function Budgets() {
     }).format(amount)
 
   function saveBudget(id) {
-    if (Number(newLimit) <= 0) {
+    const limit = Number(newLimit)
+
+    if (!Number.isFinite(limit) || limit <= 0) {
       alert('Please enter a valid budget amount.')
       return
     }
@@ -22,7 +24,7 @@ function Budgets() {
     setBudgets((current) =>
       current.map((budget) =>
         budget.id === id
-          ? { ...budget, limit: Number(newLimit) }
+          ? { ...budget, limit }
           : budget
       )
     )
@@ -42,15 +44,16 @@ function Budgets() {
 
       <div className="budget-grid">
         {budgets.map((budget) => {
-          const percentage = (budget.spent / budget.limit) * 100
-          const remaining = budget.limit - budget.spent
+          const spent = budget.spent
+          const remaining = budget.remaining
+          const percentage = (spent / budget.limit) * 100
 
           return (
             <section className="content-card budget-card" key={budget.id}>
               <h2>{budget.category}</h2>
 
               <div className="budget-heading">
-                <strong>{formatMoney(budget.spent)}</strong>
+                <strong>{formatMoney(spent)}</strong>
                 <span>of {formatMoney(budget.limit)}</span>
               </div>
 
@@ -85,7 +88,10 @@ function Budgets() {
                     Save
                   </button>
 
-                  <button onClick={() => setEditingId(null)}>
+                  <button onClick={() => {
+                    setEditingId(null)
+                    setNewLimit('')
+                  }}>
                     Cancel
                   </button>
                 </div>
