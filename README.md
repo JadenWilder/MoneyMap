@@ -1,19 +1,17 @@
 # MoneyMap
 
-MoneyMap is a personal finance management application built with React. It helps users organize transactions, monitor budgets, track savings goals, and convert currencies.
+MoneyMap is a personal finance and budgeting application built with React. It helps users organize transactions, monitor budgets, manage savings goals, and convert currencies.
 
 ## Features
 
-- Dashboard with financial summaries
-- Income and expense transaction management
-- Transaction details
-- Category-based budget tracking
-- Automatic budget spending calculations based on expense transactions
-- Savings goal management
-- Currency conversion using ExchangeRate-API
-- Supabase authentication with registration, login, and logout
-- Protected application routes
-- Responsive user interface
+- **Dashboard:** View financial information in one place.
+- **Transactions:** View transactions and individual transaction details.
+- **Budgets:** Track spending by category using expense transactions.
+- **Savings Goals:** Create and manage savings goals.
+- **Currency Converter:** Convert amounts using an external exchange-rate API.
+- **Authentication:** Register, log in, and log out using Supabase Auth.
+- **Protected Routes:** Require authentication to access the main application.
+- **Responsive Design:** Navigate the application on desktop and mobile screens.
 
 ## Technologies
 
@@ -23,10 +21,10 @@ MoneyMap is a personal finance management application built with React. It helps
 - React Router
 - React Context API
 - Supabase Authentication
-- ExchangeRate-API
+- Exchange-rate API
 - Vitest
 - React Testing Library
-- CSS
+- Vercel
 
 ## Installation
 
@@ -46,9 +44,11 @@ npm install
 Create a `.env` file in the project root:
 
 ```env
-VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_publishable_key
 ```
+
+Replace the example values with your own Supabase project URL and publishable key.
 
 Start the development server:
 
@@ -61,18 +61,18 @@ npm run dev
 | Route | Description |
 |---|---|
 | `/login` | User login |
-| `/register` | Account registration |
+| `/register` | User registration |
 | `/` | Dashboard |
-| `/transactions` | Transaction management |
+| `/transactions` | Transaction list |
 | `/transactions/:transactionId` | Transaction details |
-| `/budgets` | Budget management |
+| `/budgets` | Budget tracking |
 | `/goals` | Savings goals |
 
-Financial application routes require authentication.
+The main application routes require authentication.
 
 ## Testing
 
-Run all tests:
+Run the automated tests:
 
 ```bash
 npm run test:run
@@ -84,7 +84,7 @@ Run ESLint:
 npm run lint
 ```
 
-Build the application:
+Create a production build:
 
 ```bash
 npm run build
@@ -94,27 +94,26 @@ npm run build
 
 MoneyMap is deployed using Vercel.
 
-The production deployment URL will be added here.
+Live application:
 
-## Security
+https://money-xcov95orl-component-corner.vercel.app
 
-- Supabase manages user authentication and sessions.
-- The frontend uses a Supabase publishable key.
-- Secret keys must never be included in frontend code.
-- Environment variables are excluded from Git.
-- React JSX escaping helps prevent unsafe HTML injection.
-- Protected routes restrict access to authenticated application pages.
+GitHub repository:
 
-Note: The current financial data is managed in React application state. It is not yet stored as separate user-owned financial records in a database.
+https://github.com/JadenWilder/MoneyMap
 
-## Future Improvements
+The Vercel project requires the Supabase environment variables to be configured in its Environment Variables settings.
 
-- Persistent user-specific financial records
-- Additional transaction reports and charts
-- Recurring transactions
-- More extensive accessibility improvements
-- Enhanced server-side security architecture
+## Current Limitations and Future Improvements
+
+- Financial records currently use application state and are not yet persisted to a user-specific database.
+- Add Supabase database storage with Row Level Security for user-specific financial records.
+- Expand accessibility and form validation.
+- Add additional automated tests for edge cases and API failures.
+- Continue improving the mobile interface and financial reporting features.
 
 ## Author
 
-Developed as a final project for Application Development II: Frontend.
+Jaden Wilder
+
+Application Development II: Frontend
